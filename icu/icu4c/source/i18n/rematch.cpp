@@ -16,7 +16,12 @@
 #include "unicode/utypes.h"
 #if APPLE_ICU_CHANGES && U_PLATFORM_IS_DARWIN_BASED
 // Logging for rdar://79977677; include must be after unicode/utypes.h
+#if DARLING_NO_OS_LOG // the slice has no os_log (libtrace); the messages are dropped
+#define os_log(...) ((void)0)
+#define os_log_error(...) ((void)0)
+#else
 #include <os/log.h>
+#endif
 #endif  // APPLE_ICU_CHANGES && U_PLATFORM_IS_DARWIN_BASED
 
 #if !UCONFIG_NO_REGULAR_EXPRESSIONS

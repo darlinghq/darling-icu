@@ -26,7 +26,12 @@
 #include "uassert.h"
 #include <stdlib.h>
 #if APPLE_ICU_CHANGES && U_PLATFORM_IS_DARWIN_BASED // rdar://133066316
+#if DARLING_NO_OS_LOG // the slice has no os_log (libtrace); the messages are dropped
+#define os_log(...) ((void)0)
+#define os_log_error(...) ((void)0)
+#else
 #include <os/log.h>
+#endif
 #endif
 
 /* uprv_malloc(0) returns a pointer to this read-only data. */
