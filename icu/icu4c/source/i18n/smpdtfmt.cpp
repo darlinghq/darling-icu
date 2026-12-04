@@ -88,7 +88,12 @@
 // rdar://106782612 compatibility: format with plain spaces for specific app(s)
 #if U_PLATFORM_IS_DARWIN_BASED
 #include <stdlib.h> // for getprogname()
+#if DARLING_NO_OS_LOG // the slice has no os_log (libtrace); the messages are dropped
+#define os_log(...) ((void)0)
+#define os_log_error(...) ((void)0)
+#else
 #include <os/log.h>
+#endif
 #endif  // U_PLATFORM_IS_DARWIN_BASED
 #endif  // APPLE_ICU_CHANGES
 

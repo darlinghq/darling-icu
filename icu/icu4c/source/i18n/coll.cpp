@@ -63,7 +63,12 @@
 #if APPLE_ICU_CHANGES
 // rdar://40930320 1b7f0da20b.. Prevent crash on Collator::makeInstance fail when optimized, log failure info
 #if U_PLATFORM_IS_DARWIN_BASED
+#if DARLING_NO_OS_LOG // the slice has no os_log (libtrace); the messages are dropped
+#define os_log(...) ((void)0)
+#define os_log_error(...) ((void)0)
+#else
 #include <os/log.h>
+#endif
 #endif
 #endif  // APPLE_ICU_CHANGES
 

@@ -71,6 +71,38 @@ target_link_options(icucore PRIVATE
 # expectations of available ICU APIs
 target_compile_definitions(icucore PUBLIC U_SHOW_CPLUSPLUS_API=1)
 
+# The ppc slice (opt-in, see cmake/darling_ppc.cmake): the same sources, with the GCC cross toolchain
+if (DARLING_PPC)
+	darling_ppc_library(icucore
+		SOURCES ${icucore_SRCS}
+		COMPILE_OPTIONS -std=gnu++17 -frtti -fvisibility=hidden -fvisibility-inlines-hidden
+		OUTPUT_NAME libicucore.A.dylib
+		INSTALL_NAME ${DYLIB_INSTALL_NAME}
+		COMPATIBILITY_VERSION ${DYLIB_COMPAT_VERSION}
+		CURRENT_VERSION ${DYLIB_CURRENT_VERSION}
+		# the C++ runtime is the libstdc++ of the ppc slice
+		LIBRARIES system system_kernel system_c system_malloc system_pthread platform system_dyld compiler_rt macho keymgr unwind system_m system_blocks system_info system_coreservices stdcxx gcc_s_1_1 iconv charset
+		STATIC_LIBGCC)
+
+	# The ppc is big endian: the data is the little endian package converted with the ICU tool icupkg of the
+	# same ICU version (the one of the host's package is usually older and refuses the package)
+	darling_ppc_merge(icucore icucore)
+	# icupkg, built for the host from this ICU (the one of the host's package is older and refuses the data)
+	set(icu_host_dir ${CMAKE_CURRENT_BINARY_DIR}/host-icu)
+	set(icu_host_icupkg ${icu_host_dir}/bin/icupkg)
+	add_custom_command(OUTPUT ${icu_host_icupkg}
+		COMMAND ${CMAKE_COMMAND} -E make_directory ${icu_host_dir}
+		COMMAND ${CMAKE_COMMAND} -E env CC=cc CXX=c++ "CPPFLAGS=-DU_SHOW_CPLUSPLUS_API=1 -DU_SHOW_CPLUSPLUS_HEADER_API=1"
+			sh -c "cd ${icu_host_dir} && mkdir -p lib bin && ${ICU_SOURCE}/configure --disable-tests --disable-samples --disable-extras --disable-layoutex --disable-shared --enable-static > configure.log 2>&1 && make -C stubdata -j8 && make -C common -j8 && make -C i18n -j8 && make -C tools/toolutil -j8 && make -C tools/icupkg -j8 > make.log 2>&1"
+		COMMENT "Building icupkg for the host"
+		VERBATIM)
+	add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/icudt78b.dat
+		COMMAND ${icu_host_icupkg} -tb ${CMAKE_CURRENT_BINARY_DIR}/icudt78l.dat ${CMAKE_CURRENT_BINARY_DIR}/icudt78b.dat
+		DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/icudt78l.dat ${icu_host_icupkg}
+		COMMENT "Converting the ICU data to big endian")
+	add_custom_target(icu_data_ppc ALL DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/icudt78b.dat)
+endif ()
+
 # icudt78l is the data this libicucore loads, built from these sources (see
 # notes/UPDATE_SOURCE.md).
 set(ICU_DATA_FILES icudt78l)
@@ -82,6 +114,9 @@ foreach(icu_data ${ICU_DATA_FILES})
 		COMMENT "Unpacking ICU data ${icu_data}")
 	list(APPEND ICU_DATA_OUTPUTS ${CMAKE_CURRENT_BINARY_DIR}/${icu_data}.dat)
 endforeach()
+if (DARLING_PPC)
+	list(APPEND ICU_DATA_OUTPUTS ${CMAKE_CURRENT_BINARY_DIR}/icudt78b.dat)
+endif ()
 add_custom_target(icu_data ALL DEPENDS ${ICU_DATA_OUTPUTS})
 
 install(TARGETS icucore DESTINATION libexec/darling/usr/lib)
