@@ -2,7 +2,10 @@
 
 The tree is Apple's ICU release as published at
 https://github.com/apple-oss-distributions/ICU, unmodified, plus Darling's
-`darling/` directory. `icuSources` links to `icu/icu4c/source`, the path at
+`darling/` directory, except the six files that carry the ppc slice's
+`DARLING_NO_OS_LOG` guards around the `os/log.h` include (`common/cmemory.cpp`,
+`common/uniset.cpp`, `i18n/coll.cpp`, `i18n/rematch.cpp`, `i18n/smpdtfmt.cpp`
+and `i18n/usearch.cpp`). `icuSources` links to `icu/icu4c/source`, the path at
 which Darling's build and SDK find the ICU sources and headers.
 
 * `darling/CMakeLists.txt` builds libicucore. Its source list,
@@ -19,6 +22,20 @@ xz -9e -c tmp/build/data/out/icudt78l.dat > darling/data/icudt78l.dat.xz
 ```
 
   The `.xz` file is stored in git LFS (see `.gitattributes`).
+
+## ICU-76142.5.1.200
+
+The current tree: the release after ICU-76142.4.7, commit `b7321cfa` of
+https://github.com/apple-oss-distributions/ICU (2026-06-05). It carries the
+word-break Apple override of rdar://170769853 (`:`, U+FE55 and U+FF1A are no
+longer `$MidLetter`) together with the Finnish and Swedish `word_fi_sv` rules,
+and the fix for the day-period SIGSEGV of rdar://170463660
+(`i18n/dayperiodrules.cpp`, inside `#if APPLE_ICU_CHANGES`). No makefile
+changed, so `darling/icucore_sources.cmake` is unchanged.
+
+The data package is still the one built from ICU-76142.4.7 (below); the brkitr
+rules above only take effect once it is rebuilt with
+`darling/scripts/build_icusources.sh`.
 
 ## ICU-76142.4.7 (macOS 26.4)
 
