@@ -33,9 +33,11 @@ and the fix for the day-period SIGSEGV of rdar://170463660
 (`i18n/dayperiodrules.cpp`, inside `#if APPLE_ICU_CHANGES`). No makefile
 changed, so `darling/icucore_sources.cmake` is unchanged.
 
-The data package is still the one built from ICU-76142.4.7 (below); the brkitr
-rules above only take effect once it is rebuilt with
-`darling/scripts/build_icusources.sh`.
+The data package is rebuilt from this tree with
+`darling/scripts/build_icusources.sh`. Against the ICU-76142.4.7 package it
+differs only in `brkitr/word.brk`, `brkitr/fi.res` and `brkitr/sv.res`.
+`icudt78l.dat` SHA-256:
+`1e92a10cb251bcc0ad61f2994babcca44628b44003fbf71325cd3bf3691f0dbd`.
 
 ## ICU-76142.4.7 (macOS 26.4)
 
