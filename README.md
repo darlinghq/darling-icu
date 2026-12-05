@@ -2,7 +2,7 @@
 
 ## Upstream URL
 
-https://github.com/apple-oss-distributions/ICU/tree/ICU-76142.4.7
+https://github.com/apple-oss-distributions/ICU/tree/ICU-76142.5.1.200
 
 ## Updating Source
 
