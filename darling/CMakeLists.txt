@@ -80,8 +80,8 @@ if (DARLING_PPC)
 		INSTALL_NAME ${DYLIB_INSTALL_NAME}
 		COMPATIBILITY_VERSION ${DYLIB_COMPAT_VERSION}
 		CURRENT_VERSION ${DYLIB_CURRENT_VERSION}
-		# the C++ runtime is the libstdc++ of the ppc slice
-		LIBRARIES system launch system_notify system_asl system_dnssd system_kernel system_c system_malloc system_pthread platform system_dyld compiler_rt macho keymgr unwind system_m system_blocks system_info system_coreservices gcc_stdcxx gcc_s_private iconv charset
+		# the C++ library is the libc++ of the ppc slice
+		LIBRARIES system launch system_notify system_asl system_dnssd system_kernel system_c system_malloc system_pthread platform system_dyld compiler_rt macho keymgr unwind system_m system_blocks system_info system_coreservices cxx iconv charset
 		STATIC_LIBGCC)
 
 	# The ppc is big endian: the data is the little endian package converted with the ICU tool icupkg of the
