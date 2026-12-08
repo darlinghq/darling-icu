@@ -75,7 +75,8 @@ target_compile_definitions(icucore PUBLIC U_SHOW_CPLUSPLUS_API=1)
 if (DARLING_PPC)
 	darling_ppc_library(icucore
 		SOURCES ${icucore_SRCS}
-		COMPILE_OPTIONS -std=gnu++17 -frtti -fvisibility=hidden -fvisibility-inlines-hidden
+		# no C++ exceptions, as the other slices (CMAKE_CXX_FLAGS above)
+		COMPILE_OPTIONS -std=gnu++17 -frtti -fno-exceptions -fvisibility=hidden -fvisibility-inlines-hidden
 		OUTPUT_NAME libicucore.A.dylib
 		INSTALL_NAME ${DYLIB_INSTALL_NAME}
 		COMPATIBILITY_VERSION ${DYLIB_COMPAT_VERSION}
